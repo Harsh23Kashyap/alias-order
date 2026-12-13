@@ -1,0 +1,12 @@
+{
+  "blocks": 729,
+  "nonempty": 721,
+  "empty": 8,
+  "tuple_rows": 13121,
+  "orders_per_block": 12,
+  "native_evaluations": 8748,
+  "count_unstable_blocks": 1,
+  "asymmetric_blocks": 1,
+  "nontransitive_blocks": 0,
+  "native_function_segment_sha256": "beb64226cf7d0a42b4a618fb8fd9278969ac3d893991700eb4de1db844329a6f"
+}

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A source-version audit of relation-metric deduplication, with actual retained-count replays and source-linked review receipts."
+    />
+    <title>Alias Order — same facts, a different count</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to tuple review</a>
+    <header>
+      <a href="#" class="brand">Alias Order</a>
+      <nav aria-label="Project">
+        <a href="#study">The study</a
+        ><a href="https://github.com/Harsh23Kashyap/alias-order"
+          >Code and evidence</a
+        ><button id="theme">Dark view</button
+        ><button id="font">Larger text</button>
+      </nav>
+    </header>
+    <main id="ui-content">
+      <section class="opening">
+        <p class="eyebrow">A closer look at factual-evaluation bookkeeping</p>
+        <h1>Same facts.<br />A different count.</h1>
+        <div class="intro">
+          <p class="lead">
+            Change the order of ten extracted tuples. The original matching code
+            keeps anywhere from seven to ten.
+          </p>
+          <div>
+            <p id="finding">Loading the checked source-version study.</p>
+            <a class="primary" href="#desk"
+              >See what gets discarded <span aria-hidden="true">↓</span></a
+            >
+          </div>
+        </div>
+        <div
+          id="order-chart"
+          role="img"
+          aria-label="Registered-order retained counts"
+        ></div>
+        <p class="small">
+          Each bar is one fixed order of source block 233. A higher count is not
+          an accuracy score.
+        </p>
+      </section>
+      <section id="desk" tabindex="-1" aria-labelledby="desk-title">
+        <div class="section-heading">
+          <h2 id="desk-title">Watch the matching decision.</h2>
+          <p>Saved outputs, not a new extraction run.</p>
+        </div>
+        <p id="loading" role="status">Loading checked evidence…</p>
+        <div id="error" role="alert" hidden>
+          Saved evidence could not load. The inspector is unavailable.
+          <button id="retry">Try again</button>
+        </div>
+        <div id="app" hidden>
+          <div class="selectors">
+            <label>Source excerpt<select id="block"></select></label>
+            <fieldset>
+              <legend>Registered order</legend>
+              <div id="fixed-orders" class="order-buttons"></div>
+            </fieldset>
+            <label
+              >Or inspect a shuffle<select id="shuffle">
+                <option value="">Choose a saved shuffle</option>
+              </select></label
+            >
+          </div>
+          <div class="outcome">
+            <div>
+              <span>Original matcher retains</span><strong id="count"></strong>
+            </div>
+            <div>
+              <span>Exact-string control</span><strong id="exact"></strong>
+            </div>
+            <p id="scope"></p>
+          </div>
+          <div class="desk-grid">
+            <div>
+              <div class="replay">
+                <button id="play">Replay this order</button
+                ><button id="next">Next tuple</button>
+                <p id="step" role="status"></p>
+              </div>
+              <ol
+                id="tuples"
+                class="tuple-list"
+                aria-label="Tuples in the selected saved order"
+              ></ol>
+              <p class="small">
+                The count above is the completed saved result. The replay only
+                highlights how each row was treated.
+              </p>
+            </div>
+            <aside aria-labelledby="why-title">
+              <p class="eyebrow" id="source-id"></p>
+              <h3 id="why-title">Why this row?</h3>
+              <p id="why" role="status"></p>
+              <div id="pair-figure"></div>
+              <p class="small">
+                The original function compares against every preceding row,
+                including rows it has already discarded.
+              </p>
+              <button id="export" class="primary">Export review receipt</button>
+              <p id="export-status" role="status"></p>
+              <details>
+                <summary>Add a personal review note</summary>
+                <form id="note-form">
+                  <label for="note">Saved for this block and order</label
+                  ><textarea id="note" rows="4"></textarea>
+                  <div class="note-actions">
+                    <button type="submit">Save note</button
+                    ><button type="button" id="cancel">Cancel changes</button>
+                  </div>
+                  <p id="note-status" role="status"></p>
+                </form>
+              </details>
+            </aside>
+          </div>
+          <details>
+            <summary>All twelve counts for this block</summary>
+            <div id="order-table" class="table-wrap"></div>
+          </details>
+        </div>
+      </section>
+      <section id="study">
+        <h2>One affected block. A narrow result.</h2>
+        <p class="measure">
+          Wiseman, Shieber and Rush’s
+          <a href="https://aclanthology.org/D17-1239/"
+            >data-to-document paper</a
+          >
+          evaluates generated facts by comparing extracted records. This
+          extension checks an order-sensitivity property of a pinned version of
+          its tuple-matching code. It does not rerun the learned extractor or
+          establish how the paper’s scores would change.
+        </p>
+        <details>
+          <summary>What was actually run</summary>
+          <p>
+            Every blank-line block in the pinned released test-tuple file was
+            retained: 729 blocks, including 8 empty placeholders, with 13,121
+            rows. Twelve orders were registered before computing outcomes:
+            original, reverse, two lexical orders and eight seeded shuffles. The
+            original author function was executed 8,748 times per collection.
+            One block changed its retained count. The other 728 did not under
+            those orders.
+          </p>
+          <p>
+            These are source-file blocks, not a verified count of unique games.
+            The current author README describes cleaned-data updates, and its
+            split counts differ from this file’s blank-line structure. No silent
+            adjustment was made to match a published split size.
+          </p>
+        </details>
+        <details>
+          <summary>The directional alias and the equality control</summary>
+          <p>
+            In block 233, “Warriors” and “Golden” share the value 2 and type
+            TEAM-LOSSES. The original function matches Warriors to Golden, but
+            the reverse comparison fails. The two names are treated by different
+            branches of its team-alias and substring rules.
+          </p>
+          <p>
+            The exact-string control has an order-invariant count by
+            construction. It also misses legitimate shorthand, so invariance
+            alone does not make it a better factual evaluator. A
+            source-roster-aware canonicalizer is a possible follow-up; it has
+            not been evaluated here. No factual-accuracy improvement or
+            author-confirmed correction is claimed.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Every source block, including stable and empty cases
+          </summary>
+          <p>
+            The inspector uses the 16 excerpts selected by the registered
+            display rule. This table preserves the complete 729-block aggregate
+            census.
+          </p>
+          <div id="census" class="table-wrap"></div>
+        </details>
+        <details>
+          <summary>Independent checks, repeat and source boundaries</summary>
+          <p>
+            The protocol, input hashes, order recipe, collector and independent
+            checker were frozen at 2123751 before outcomes. The checker
+            implements the relation separately, validates every pair and
+            retained row, and recomputes all 8,748 order outputs. The unchanged
+            fresh collection produced byte-identical scientific JSON files.
+          </p>
+          <p>
+            Source revision: 203281f20f8c6ce67ed1f2b28cd3a8fcb09a94ac. Author
+            code and the full original tuple file are fetched on demand and
+            checked by hash; they are not bundled here. The application shows
+            derived counts and minimal selected factual tuples, not original
+            article prose. A personal memo does not alter the scientific
+            results.
+          </p>
+          <p>
+            <a
+              href="https://github.com/Harsh23Kashyap/alias-order/blob/main/PROTOCOL.md"
+              >Frozen protocol</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/alias-order/blob/main/FINDINGS.md"
+              >Findings and limits</a
+            >
+          </p>
+        </details>
+      </section>
+      <footer>
+        Harsh Kashyap · A source-version diagnostic and review tool.
+      </footer>
+    </main>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>

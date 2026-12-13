@@ -1,0 +1,20 @@
+{
+  "upstream_commit": "203281f20f8c6ce67ed1f2b28cd3a8fcb09a94ac",
+  "files": {
+    "sources/gold-test-tuples.txt": {
+      "url": "https://raw.githubusercontent.com/harvardnlp/data2text/203281f20f8c6ce67ed1f2b28cd3a8fcb09a94ac/roto-gold-test.h5-tuples.txt",
+      "sha256": "6d7bf2d18dbb66f9f6f58e1a62d630001813464817c853b6992cac481a9253b4",
+      "bytes": 346045,
+      "tuple_rows": 13121,
+      "nonempty_documents": 721,
+      "documents": 729,
+      "empty_documents": 8,
+      "parsing": "Author-style blank-line boundary; retain every empty document. Initial nonempty split count721 superseded before metric outcomes."
+    },
+    "sources/non_rg_metrics.py": {
+      "url": "https://raw.githubusercontent.com/harvardnlp/data2text/203281f20f8c6ce67ed1f2b28cd3a8fcb09a94ac/non_rg_metrics.py",
+      "sha256": "ac7b17e714fd185ddc1ee883d52286e3afed17f2d2fa48b206f564a279862059"
+    }
+  },
+  "boundary": "Original author files acquired privately, not bundled for redistribution. Current cleaned-data extracted gold tuples, not original 2017 benchmark counts or newly executed extraction."
+}
