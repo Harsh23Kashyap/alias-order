@@ -11,18 +11,20 @@ let data,
 const sessionValues = new Map();
 const storage = {
   get(key) {
+    if (sessionValues.has(key)) return sessionValues.get(key);
     try {
-      return localStorage.getItem(key) ?? sessionValues.get(key) ?? null;
+      return localStorage.getItem(key);
     } catch {
-      return sessionValues.get(key) ?? null;
+      return null;
     }
   },
   set(key, value) {
-    sessionValues.set(key, value);
     try {
       localStorage.setItem(key, value);
+      sessionValues.delete(key);
       return true;
     } catch {
+      sessionValues.set(key, value);
       return false;
     }
   },
