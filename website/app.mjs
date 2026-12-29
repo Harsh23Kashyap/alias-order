@@ -6,7 +6,27 @@ let data,
   step = 0,
   timer = null,
   notes = {},
-  saved = "";
+  saved = "",
+  notesPersistent = true;
+const sessionValues = new Map();
+const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key) ?? sessionValues.get(key) ?? null;
+    } catch {
+      return sessionValues.get(key) ?? null;
+    }
+  },
+  set(key, value) {
+    sessionValues.set(key, value);
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
 const ns = "http://www.w3.org/2000/svg";
 function svgNode(tag, attrs = {}, text) {
   const n = document.createElementNS(ns, tag);
@@ -18,6 +38,8 @@ function stop() {
   clearInterval(timer);
   timer = null;
   $("play").textContent = "Replay this order";
+  $("play").setAttribute("aria-pressed", "false");
+  $("play").hidden = matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 function key() {
   return block + ":" + order;
@@ -25,8 +47,9 @@ function key() {
 function loadNote() {
   saved = notes[key()] || "";
   $("note").value = saved;
-  $("note-status").textContent =
-    "Save before changing blocks or orders. Unsaved text is discarded.";
+  $("note-status").textContent = notesPersistent
+    ? "Save before changing blocks or orders. Unsaved text is discarded."
+    : "Saved notes are kept in this tab only. Export before closing or reloading; browser storage is unavailable.";
 }
 function drawChart() {
   const source = data.selected.find((r) => r.block === 233);
@@ -83,7 +106,10 @@ function drawChart() {
     );
     svg.append(g);
   }
-  $("order-chart").replaceChildren(svg);
+  const surface = document.createElement("div");
+  surface.className = "chart-surface";
+  surface.append(svg);
+  $("order-chart").replaceChildren(surface);
 }
 function pairFigure() {
   const host = $("pair-figure");
@@ -262,14 +288,14 @@ function render() {
   loadNote();
   $("export-status").textContent = "";
   $("order-table").innerHTML =
-    "<table><caption>Completed saved counts; exact equality is an invariance control, not an accuracy winner</caption><thead><tr><th>Order</th><th>Original matcher</th><th>Exact strings</th></tr></thead><tbody>" +
+    '<div role="region" tabindex="0" aria-label="All twelve saved counts"><table><caption>Completed saved counts; exact equality is an invariance control, not an accuracy winner</caption><thead><tr><th>Order</th><th>Original matcher</th><th>Exact strings</th></tr></thead><tbody>' +
     current.orders
       .map(
         (r, i) =>
           `<tr><td>${data.orders[i]}</td><td>${r.count}</td><td>${r.exact_count}</td></tr>`,
       )
       .join("") +
-    "</tbody></table>";
+    "</tbody></table></div>";
   const url = new URL(location.href);
   url.searchParams.set("block", block);
   url.searchParams.set("order", order);
@@ -305,10 +331,12 @@ $("block").onchange = () => {
 };
 $("next").onclick = () => {
   stop();
+  if (!current || !current.rows) return;
   step = (step + 1) % current.rows;
   paintStep();
 };
 $("play").onclick = () => {
+  if (!current || !current.rows) return;
   if (timer) {
     stop();
     return;
@@ -321,6 +349,7 @@ $("play").onclick = () => {
   )
     return;
   $("play").textContent = "Stop replay";
+  $("play").setAttribute("aria-pressed", "true");
   timer = setInterval(() => {
     step++;
     paintStep();
@@ -334,29 +363,31 @@ new IntersectionObserver((entries) => {
   if (!entries[0].isIntersecting) stop();
 }).observe($("desk"));
 try {
-  notes = JSON.parse(localStorage.getItem("alias-order-notes") || "{}");
+  notes = JSON.parse(storage.get("alias-order-notes") || "{}");
   if (!notes || typeof notes !== "object" || Array.isArray(notes)) notes = {};
 } catch {
   notes = {};
 }
 $("note-form").onsubmit = (e) => {
   e.preventDefault();
-  const next = { ...notes, [key()]: $("note").value };
-  try {
-    localStorage.setItem("alias-order-notes", JSON.stringify(next));
-    notes = next;
-    saved = $("note").value;
-    $("note-status").textContent = "Saved for this block and order.";
-  } catch {
-    $("note-status").textContent =
-      "Storage unavailable. Copy your note before leaving.";
-  }
+  stop();
+  notes = { ...notes, [key()]: $("note").value };
+  saved = $("note").value;
+  notesPersistent = storage.set("alias-order-notes", JSON.stringify(notes));
+  $("note-status").textContent = notesPersistent
+    ? "Saved for this block and order."
+    : "Saved notes are kept in this tab only. Export before closing or reloading; browser storage is unavailable.";
 };
 $("cancel").onclick = () => {
+  stop();
   $("note").value = saved;
-  $("note-status").textContent = "Unsaved changes discarded.";
+  $("note-status").textContent = notesPersistent
+    ? "Unsaved changes discarded."
+    : "Unsaved changes discarded. Saved notes remain in this tab only; export before closing or reloading.";
 };
 $("export").onclick = () => {
+  stop();
+  if (!data || !current || $("app").hidden) return;
   const receipt = {
     schema: "alias-order-v1",
     study_url: location.href,
@@ -386,25 +417,55 @@ $("export").onclick = () => {
   $("export-status").textContent =
     "Receipt download requested with the saved output and saved local note.";
 };
-$("theme").onclick = () => {
-  document.body.classList.toggle("dark");
-  $("theme").textContent = document.body.classList.contains("dark")
-    ? "Light view"
-    : "Dark view";
-};
-$("font").onclick = () => {
-  const large = document.documentElement.style.getPropertyValue("--font-scale");
+function preferences() {
+  const dark = storage.get("alias-order-theme") === "dark";
+  const large = storage.get("alias-order-font") === "large";
+  document.body.classList.toggle("dark", dark);
+  document.body.classList.toggle("larger", large);
   document.documentElement.style.setProperty(
     "--font-scale",
-    large ? "" : "1.2",
+    large ? "1.2" : "1",
   );
-  $("font").textContent = large ? "Larger text" : "Standard text";
+  $("theme").textContent = dark ? "Light view" : "Dark view";
+  $("font").textContent = large ? "Standard text" : "Larger text";
+  $("theme").setAttribute("aria-pressed", String(dark));
+  $("font").setAttribute("aria-pressed", String(large));
+}
+$("theme").onclick = () => {
+  storage.set(
+    "alias-order-theme",
+    document.body.classList.contains("dark") ? "light" : "dark",
+  );
+  preferences();
 };
+$("font").onclick = () => {
+  storage.set(
+    "alias-order-font",
+    document.body.classList.contains("larger") ? "standard" : "large",
+  );
+  preferences();
+};
+function availability(ready) {
+  for (const control of document.querySelectorAll(
+    "#app button,#app select,#app textarea",
+  ))
+    control.disabled = !ready;
+}
+preferences();
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", stop);
 async function load() {
+  stop();
+  availability(false);
+  data = current = undefined;
+  $("finding").textContent = "Loading checked evidence…";
   $("loading").hidden = false;
   $("error").hidden = true;
   $("app").hidden = true;
-  $("order-chart").hidden = true;
+  $("order-chart").hidden = false;
+  const placeholder = document.createElement("div");
+  placeholder.className = "chart-placeholder";
+  placeholder.textContent = "Loading saved order counts…";
+  $("order-chart").replaceChildren(placeholder);
   $("census").replaceChildren();
   try {
     const response = await fetch("data.json");
@@ -441,10 +502,15 @@ async function load() {
         )
         .join("") +
       "</tbody></table>";
+    availability(true);
     render();
     $("app").hidden = false;
     $("order-chart").hidden = false;
   } catch {
+    stop();
+    availability(false);
+    data = current = undefined;
+    placeholder.textContent = "Saved counts unavailable. Use Retry below.";
     $("app").hidden = true;
     $("error").hidden = false;
     $("census").replaceChildren();

@@ -8,6 +8,7 @@
       content="A source-version audit of relation-metric deduplication, with actual retained-count replays and source-linked review receipts."
     />
     <title>Alias Order — same facts, a different count</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -40,8 +41,9 @@
         </div>
         <div
           id="order-chart"
-          role="img"
-          aria-label="Registered-order retained counts"
+          role="region"
+          tabindex="0"
+          aria-label="Twelve registered-order retained counts; scroll to inspect all bars"
         ></div>
         <p class="small">
           Each bar is one fixed order of source block 233. A higher count is not
@@ -184,7 +186,13 @@
             display rule. This table preserves the complete 729-block aggregate
             census.
           </p>
-          <div id="census" class="table-wrap"></div>
+          <div
+            id="census"
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="All729source block summaries"
+          ></div>
         </details>
         <details>
           <summary>Independent checks, repeat and source boundaries</summary>

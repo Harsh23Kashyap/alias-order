@@ -549,3 +549,107 @@ footer {
     max-height: 160px;
   }
 }
+
+/* Keep source labels legible inside a separately scrollable figure. */
+#order-chart {
+  overflow: auto;
+}
+.chart-surface {
+  min-width: 540px;
+}
+.tuple .relation,
+.tuple .state,
+.tuple .index,
+.small,
+.eyebrow,
+.outcome p,
+.replay p,
+#note-status,
+#export-status,
+table,
+footer {
+  font-size: calc(14px * var(--font-scale));
+}
+select,
+summary {
+  min-height: 44px;
+}
+summary {
+  padding: 8px 0;
+}
+.table-wrap > [role="region"] {
+  overflow: auto;
+}
+@media (max-width: 1000px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .tuple {
+    grid-template-columns: 38px minmax(0, 1fr) 50px 130px 100px;
+  }
+}
+@media (max-width: 700px) {
+  .tuple {
+    grid-template-columns: 28px minmax(0, 1fr) 38px;
+  }
+}
+
+@media (max-width: 700px) {
+  .tuple .relation {
+    grid-column: 2;
+  }
+  .tuple .state {
+    grid-column: 2 / 4;
+  }
+  .tuple .index {
+    grid-row: 1 / 3;
+  }
+  .tuple .value {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+details p {
+  overflow-wrap: anywhere;
+}
+
+.chart-placeholder {
+  width: 100%;
+  min-width: 540px;
+  aspect-ratio: 720 / 155;
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  color: var(--muted);
+}
+.intro > div {
+  container-type: inline-size;
+}
+#finding {
+  min-height: 4lh;
+}
+@container (max-width: 350px) {
+  #finding {
+    min-height: 5lh;
+  }
+}
+@container (min-width: 450px) {
+  #finding {
+    min-height: 3lh;
+  }
+}
+.larger #finding {
+  min-height: 6lh;
+}
+@container (min-width: 450px) {
+  .larger #finding {
+    min-height: 4lh;
+  }
+}
+@media print {
+  #finding {
+    min-height: 0;
+  }
+}
