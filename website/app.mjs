@@ -415,7 +415,7 @@ $("export").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   $("export-status").textContent =
-    "Receipt download requested with the saved output and saved local note.";
+    "Your browser should download a JSON file with this block, the selected order and your saved note.";
 };
 function preferences() {
   const dark = storage.get("alias-order-theme") === "dark";
@@ -457,7 +457,7 @@ async function load() {
   stop();
   availability(false);
   data = current = undefined;
-  $("finding").textContent = "Loading checked evidence…";
+  $("finding").textContent = "Loading saved results…";
   $("loading").hidden = false;
   $("error").hidden = true;
   $("app").hidden = true;
@@ -510,12 +510,13 @@ async function load() {
     stop();
     availability(false);
     data = current = undefined;
-    placeholder.textContent = "Saved counts unavailable. Use Retry below.";
+    placeholder.textContent =
+      "Saved counts are unavailable. Try loading them again below.";
     $("app").hidden = true;
     $("error").hidden = false;
     $("census").replaceChildren();
     $("finding").textContent =
-      "Checked evidence is unavailable. No measured result is shown.";
+      "Saved results are unavailable. Try again to use the inspector.";
   } finally {
     $("loading").hidden = true;
   }
