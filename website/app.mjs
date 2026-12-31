@@ -268,11 +268,11 @@ function render() {
       const span = document.createElement("span");
       span.className = className;
       span.textContent = text;
-      button.append(span);
+      button.append(span, " ");
     }
     button.setAttribute(
       "aria-label",
-      `Position ${position + 1}, source row ${id + 1}: ${tuple.join(", ")}. ${retained.has(id) ? "Retained" : "Discarded"}`,
+      `${button.textContent.trim()}; position ${position + 1} in this order`,
     );
     button.onclick = () => {
       stop();
